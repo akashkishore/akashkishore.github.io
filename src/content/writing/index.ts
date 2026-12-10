@@ -79,10 +79,6 @@ export function getWritingPostBySlug(slug: string | undefined): WritingPost | un
   return writingPosts.find((post) => post.slug === slug);
 }
 
-export function getFeaturedWritingPosts(): WritingPost[] {
-  return writingPosts.filter((post) => post.featured);
-}
-
 export function getRelatedWritingPosts(post: WritingPost, limit = 2): WritingPost[] {
   return writingPosts.filter((candidate) => candidate.slug !== post.slug && candidate.category === post.category).slice(0, limit);
 }

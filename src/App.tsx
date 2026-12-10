@@ -61,7 +61,6 @@ const formatDateShort = (value: string): string =>
     day: "numeric",
   }).format(parseDisplayDate(value));
 
-const writingCategoryLabel = (category: WritingCategory): string => category;
 const homeGreetings = ["Hello!", "നമസ്കാരം!", "வணக்கம்!"];
 const homeGreetingIntervalMs = 2500;
 const writingTocActivationOffsetPx = 112;
@@ -758,7 +757,7 @@ function WritingFeedCard({ post }: { post: WritingPost }): JSX.Element {
           ) : null}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-neutral-500">
-              <span>{writingCategoryLabel(post.category)}</span>
+              <span>{post.category}</span>
               <span>·</span>
               <time dateTime={post.date}>{formatDateShort(post.date)}</time>
               <WritingPaperBadge post={post} />
@@ -799,7 +798,7 @@ function RecentWritingPreview(): JSX.Element {
           <article key={post.slug} className="border-t border-neutral-200 pt-5 first:border-t-0 first:pt-0">
             <Link to={`/writing/${post.slug}`} className="group block">
               <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-neutral-500">
-                <span>{writingCategoryLabel(post.category)}</span>
+                <span>{post.category}</span>
                 <span>·</span>
                 <time dateTime={post.date}>{formatDateShort(post.date)}</time>
               </div>
@@ -946,7 +945,7 @@ function WritingSectionIntro({
             {writingCategories.map((category) => (
               <li key={category} className="flex items-center justify-between py-3">
                 <span className={currentCategory === category ? "font-semibold text-primary" : "text-muted"}>
-                  {writingCategoryLabel(category)}
+                  {category}
                 </span>
                 <span className="text-neutral-400">{counts[category]}</span>
               </li>
@@ -983,7 +982,7 @@ function WritingFilterControls({
             onClick={() => onChange(category)}
             className={`text-left text-sm ${value === category ? "font-semibold text-primary" : "text-muted hover:text-primary"}`}
           >
-            {writingCategoryLabel(category)}
+            {category}
           </button>
         ))}
       </div>
@@ -1170,11 +1169,8 @@ function WritingIndexPage(): JSX.Element {
           <WritingSectionIntro
             currentCategory={currentCategory}
             counts={categoryCounts}
-            className="mb-10 border-b border-neutral-200 pb-8 dark:border-neutral-800"
+            className="mb-[4.5rem] border-b border-neutral-200 pb-8 dark:border-neutral-800"
           />
-        </div>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div />
         </div>
         <WritingSearchControls
           hasActiveFilters={hasActiveFilters}
@@ -1275,7 +1271,7 @@ function WritingArticleMeta({
       <div className="space-y-4 text-sm">
         <div>
           <p className="eyebrow-label">Category</p>
-          <p className="mt-2 text-primary">{writingCategoryLabel(post.category)}</p>
+          <p className="mt-2 text-primary">{post.category}</p>
         </div>
         {post.tags?.length ? (
           <div>
@@ -1490,7 +1486,7 @@ function WritingArticlePage(): JSX.Element {
           <section className="mt-16 border-t border-neutral-200 pt-8 dark:border-neutral-800">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Related posts</h2>
-              <span className="text-sm text-muted">{writingCategoryLabel(post.category)}</span>
+              <span className="text-sm text-muted">{post.category}</span>
             </div>
             <div className="space-y-5">
               {relatedPosts.map((relatedPost) => (
@@ -1516,7 +1512,7 @@ function InfoLeftRail(): JSX.Element {
         <img src={info.portrait.src} alt={info.portrait.alt} className="square-media" />
         {info.portrait.credit ? <figcaption className="mt-3 text-sm text-neutral-500">{info.portrait.credit}</figcaption> : null}
       </figure>
-      <div className="mt-10 space-y-3 text-sm text-muted">{info.contact.email}</div>
+      <div className="mt-10 space-y-3 text-sm text-muted">{contactContent.email}</div>
       <SocialLinks className="social-link-list mt-6 text-sm text-neutral-500" />
     </aside>
   );
@@ -1552,7 +1548,7 @@ function InfoPage(): JSX.Element {
           <img src={info.portrait.src} alt={info.portrait.alt} className="square-media" />
           {info.portrait.credit ? <figcaption className="mt-3 text-sm text-neutral-500">{info.portrait.credit}</figcaption> : null}
         </figure>
-        <div className="space-y-2 text-sm text-muted">{info.contact.email}</div>
+        <div className="space-y-2 text-sm text-muted">{contactContent.email}</div>
         <SocialLinks className="flex flex-wrap gap-3 text-sm text-neutral-500" />
       </section>
 
