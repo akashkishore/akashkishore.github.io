@@ -1,4 +1,4 @@
-import portraitImg from "../assets/images/Akash.jpg";
+import portraitImg from "../assets/images/Akash.webp";
 import githubIcon from "../assets/svgs/socials/github-mark.svg";
 import emailIcon from "../assets/svgs/socials/envelope.svg";
 import scholarIcon from "../assets/svgs/socials/google-scholar.svg";

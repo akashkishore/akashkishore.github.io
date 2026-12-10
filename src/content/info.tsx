@@ -1,4 +1,4 @@
-import portraitImg from "../assets/images/Akash.jpg";
+import portraitImg from "../assets/images/Akash.webp";
 import type { InfoContent } from "./types";
 
 export const infoContent: InfoContent = {

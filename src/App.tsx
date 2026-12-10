@@ -752,6 +752,7 @@ function WritingFeedCard({ post }: { post: WritingPost }): JSX.Element {
             <img
               src={post.heroImage}
               alt={post.heroAlt ?? post.title}
+              loading="lazy"
               className="aspect-square w-full rounded-xl border border-neutral-200 object-cover dark:border-neutral-800 md:h-24 md:w-24 md:flex-none"
             />
           ) : null}
