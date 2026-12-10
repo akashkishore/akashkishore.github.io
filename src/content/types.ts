@@ -49,14 +49,6 @@ export interface SiteContent {
   socials: SocialLink[];
   portrait: { src: string; alt: string };
   currentLocation: { label: string; timeZone: string };
-  metaRight: {
-    status: string;
-    role: string;
-    location: string;
-    since: string;
-    email: string;
-    phone: string;
-  };
   categories: string[];
 }
 
@@ -78,13 +70,6 @@ export interface InfoContent {
     src: string;
     alt: string;
     credit: string;
-  };
-  contact: {
-    email: string;
-    phone?: string;
-    location: string;
-    website?: string;
-    linkedin?: string;
   };
   skills: {
     category: string;

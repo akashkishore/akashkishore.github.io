@@ -11,11 +11,6 @@ export const infoContent: InfoContent = {
     alt: "Akash Kishore portrait",
     credit: "",
   },
-  contact: {
-    email: "akk135 AT pitt DOT edu",
-    location: "Pittsburgh, PA",
-    linkedin: "https://www.linkedin.com/in/akashkishore2000",
-  },
   skills: [
     {
       category: "Machine Learning",
@@ -68,10 +63,7 @@ export const infoContent: InfoContent = {
       location: "Pittsburgh, PA",
       start: "August 2024",
       end: "Present",
-      notes: [
-        "Advised by Dr. Jishnu Das.",
-        // "Focus: interpretable ML for immunological protein design.",
-      ],
+      notes: ["Advised by Dr. Jishnu Das."],
     },
     {
       program: "M.S. Automated Sciences: Biological Experimentation",
@@ -79,7 +71,7 @@ export const infoContent: InfoContent = {
       location: "Pittsburgh, PA",
       start: "2022",
       end: "2024",
-      notes: []
+      notes: [],
     },
     {
       program: "B.E., Computer Science & Engineering",
@@ -87,29 +79,10 @@ export const infoContent: InfoContent = {
       location: "Chennai, India",
       start: "2018",
       end: "2022",
-      notes: [
-        // "Graduated with distinction with a minor focus on computer science.",
-        // "Capstone: deep learning approaches for protein structure prediction.",
-      ],
+      notes: [],
     },
   ],
-  recognitions: [
-    // {
-    //   year: "2024",
-    //   title: "Poster presenter, CMU-Pitt Computational Biology Retreat",
-    //   by: "Carnegie Mellon University & University of Pittsburgh",
-    // },
-    // {
-    //   year: "2023",
-    //   title: "Graduate Research Fellowship",
-    //   by: "CMU-Pitt Joint Program in Computational Biology",
-    // },
-    // {
-    //   year: "2022",
-    //   title: "Outstanding Undergraduate Thesis Award",
-    //   by: "SSN College of Engineering",
-    // },
-  ],
+  recognitions: [],
   publications: [
     {
       title: "Full publication list available on Google Scholar",
