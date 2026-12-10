@@ -4,6 +4,9 @@ import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import App from './App';
 import { ScrollToTop } from './components/ScrollToTop';
 
+// Use the fixed sample posts, so editing real posts can't break these tests.
+vi.mock('./content/writing/post-modules', () => import('./test/fixtures/writing/post-modules'));
+
 function renderAt(hash) {
   window.location.hash = hash;
   return render(<App />);
@@ -79,7 +82,7 @@ test('routes #/writing to the writing index with featured posts first', () => {
     'Single-Cell QC Is Mostly About Triage',
     'Attention Is Not Enough for a Useful Paper Explainer',
     'Dal for Weeknights, Not for Performance',
-    'Stainless steel is the best pan. End. Of. Story.',
+    'Choosing a Pan Without Overthinking It',
   ]);
 
   const feed = within(screen.getByTestId('writing-feed'));
@@ -154,14 +157,16 @@ test('search combines with category and topic filters', async () => {
 test('search is case-insensitive and matches article body text', async () => {
   renderAt('#/writing');
 
-  await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'VERBS');
+  // "seductive" appears only in a body paragraph of the calibration post,
+  // not in any title, excerpt, tag or heading.
+  await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'SEDUCTIVE');
 
   await waitFor(() => {
-    const featured = within(screen.getByTestId('featured-posts'));
-    expect(featured.getByRole('heading', { name: 'Attention Is Not Enough for a Useful Paper Explainer' })).toBeInTheDocument();
     const feed = within(screen.getByTestId('writing-feed'));
+    expect(feed.getByRole('heading', { name: 'Why Calibration Beats Confidence' })).toBeInTheDocument();
     expect(feed.queryByRole('heading', { name: 'How I Take Notes for Technical Work' })).not.toBeInTheDocument();
   });
+  expect(screen.queryByTestId('featured-posts')).not.toBeInTheDocument();
 });
 
 test('topic list updates when category changes', async () => {

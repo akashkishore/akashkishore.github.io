@@ -1,0 +1,50 @@
+---
+slug: single-cell-qc-is-mostly-about-triage
+title: Single-Cell QC Is Mostly About Triage
+date: 2026-04-12
+excerpt: A note on why quality control decisions should be framed as preserving signal under uncertainty, not as a rote thresholding exercise.
+category: Science
+tags:
+
+featured: true
+heroImage: /writing-science.svg
+heroAlt: Science graphic with linked panels
+---
+
+Single-cell QC is often taught as a sequence of thresholds. In practice, it is a triage problem. You are deciding which cells are worth carrying forward when every heuristic is only partially informative.
+
+## Thresholds should reflect the assay
+
+Mitochondrial fraction, total counts, and detected genes are not universal filters. Their meaning changes with tissue quality, chemistry, and whether you expect stressed or rare cells to be biologically real.
+
+## Plot first, then cut
+
+I trust cuts more when they come after plotting relationships between metrics. A joint view of counts, genes, and mitochondrial fraction usually exposes the difference between a clean low-quality tail and a broad ambiguous shoulder.
+
+## Keep notes that another analyst could audit
+
+My preferred QC note is short and brutally explicit. It includes the thresholds, the plots that motivated them, and one sentence about what signal I was trying not to lose.
+
+### A tiny code pattern
+
+```python
+qc_mask = (
+    (adata.obs["n_genes_by_counts"] > 500)
+    & (adata.obs["n_genes_by_counts"] < 6000)
+    & (adata.obs["pct_counts_mt"] < 12)
+)
+
+adata = adata[qc_mask].copy()
+```
+
+```c
+#include<stdio.h>
+
+void main
+```
+
+The code is the least interesting part. The judgment behind those numbers is the real work.
+
+## Bad QC can look clean
+
+Overly aggressive filtering produces elegant downstream plots. That does not mean the analysis is better. Sometimes it only means the difficult biology was removed early enough to stop arguing back.

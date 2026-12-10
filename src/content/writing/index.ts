@@ -1,19 +1,16 @@
 import type { WritingCategory, WritingHeading, WritingMeta, WritingPost } from "../types";
+import { postModules } from "./post-modules";
 
+// The extra exports come from the MDX plugins in ./mdx-plugins.ts.
 type MdxModule = {
   default: WritingPost["Content"];
   frontmatter?: WritingMeta;
   tableOfContents?: WritingHeading[];
+  plainText?: string;
 };
 
 const categoryOrder: WritingCategory[] = ["Papers", "Cooking", "Science", "Misc"];
 const categorySet = new Set<WritingCategory>(categoryOrder);
-
-const postModules = import.meta.glob("./posts/*.mdx", { eager: true }) as Record<string, MdxModule>;
-const rawPostModules = import.meta.glob("./posts/*.mdx?raw", {
-  eager: true,
-  import: "default",
-}) as Record<string, string>;
 
 function ensureMeta(value: WritingMeta | undefined, modulePath: string): WritingMeta {
   if (!value) {
@@ -43,52 +40,34 @@ function ensureMeta(value: WritingMeta | undefined, modulePath: string): Writing
   return value;
 }
 
-function stripMdxForWordCount(source: string): string {
-  return source
-    .replace(/^---[\s\S]*?---\s*/u, "")
-    .replace(/^import\s.+$/gmu, "")
-    .replace(/^export\s.+$/gmu, "")
-    .replace(/```[\s\S]*?```/gu, " ")
-    .replace(/`[^`]+`/gu, " ")
-    .replace(/<[^>\n]+\/>/gu, " ")
-    .replace(/<[^>\n]+>[\s\S]*?<\/[^>\n]+>/gu, " ")
-    .replace(/\{[^}]+\}/gu, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/gu, " ")
-    .replace(/\[([^\]]+)\]\([^)]*\)/gu, "$1")
-    .replace(/[>#*_~-]/gu, " ")
-    .replace(/\s+/gu, " ")
-    .trim();
+function ensurePlainText(value: string | undefined, modulePath: string): string {
+  if (typeof value !== "string") {
+    throw new Error(`Writing module "${modulePath}" is missing its plainText export; check the MDX plugins in vite.config.mts`);
+  }
+
+  return value;
 }
 
-function buildSearchText(source: string, meta: WritingMeta): string {
-  return [
-    meta.title,
-    meta.excerpt,
-    ...(meta.tags ?? []),
-    stripMdxForWordCount(source),
-  ]
-    .join(" ")
-    .toLowerCase();
+function buildSearchText(plainText: string, meta: WritingMeta): string {
+  return [meta.title, meta.excerpt, ...(meta.tags ?? []), plainText].join(" ").toLowerCase();
 }
 
-function formatWordCount(source: string): string {
-  const words = stripMdxForWordCount(source).split(/\s+/u).filter(Boolean).length;
+function formatWordCount(plainText: string): string {
+  // Only count tokens with a letter or digit in them, so a stray "—" isn't a word.
+  const words = plainText.split(/\s+/u).filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
   return `${words} words`;
 }
 
-export const writingPosts: WritingPost[] = Object.entries(postModules)
+export const writingPosts: WritingPost[] = Object.entries(postModules as Record<string, MdxModule>)
   .map(([modulePath, moduleValue]) => {
     const meta = ensureMeta(moduleValue.frontmatter, modulePath);
-    const rawSource =
-      rawPostModules[modulePath] ??
-      rawPostModules[`${modulePath}?raw`] ??
-      [meta.title, meta.excerpt, ...(moduleValue.tableOfContents ?? []).map((heading) => heading.text)].join(" ");
+    const plainText = ensurePlainText(moduleValue.plainText, modulePath);
 
     return {
       ...meta,
       Content: moduleValue.default,
-      wordCount: formatWordCount(rawSource),
-      searchText: buildSearchText(rawSource, meta),
+      wordCount: formatWordCount(plainText),
+      searchText: buildSearchText(plainText, meta),
       headings: moduleValue.tableOfContents ?? [],
     };
   })

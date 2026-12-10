@@ -1,12 +1,13 @@
 import type { Root as HastRoot } from "hast";
 import { toString } from "hast-util-to-string";
 import { valueToEstree } from "estree-util-value-to-estree";
-import { visit } from "unist-util-visit";
+import { SKIP, visit } from "unist-util-visit";
 import type { WritingHeading } from "../types";
 
 type VFileWithData = {
   data: {
     writingHeadings?: WritingHeading[];
+    writingPlainText?: string;
   };
 };
 
@@ -54,28 +55,65 @@ export function rehypeCollectWritingHeadings() {
   };
 }
 
-export function recmaExportWritingTableOfContents() {
-  return (tree: { body: unknown[] }, file: VFileWithData): void => {
-    const headings = file.data.writingHeadings ?? [];
+// Code and MDX's embedded JSX/JavaScript aren't prose, so they are left out of the
+// plain text used for word counts and search.
+const nonProseTagNames = new Set(["pre", "code"]);
+const nonProseNodeTypes = new Set([
+  "mdxJsxFlowElement",
+  "mdxJsxTextElement",
+  "mdxFlowExpression",
+  "mdxTextExpression",
+  "mdxjsEsm",
+]);
 
-    tree.body.push({
-      type: "ExportNamedDeclaration",
-      declaration: {
-        type: "VariableDeclaration",
-        kind: "const",
-        declarations: [
-          {
-            type: "VariableDeclarator",
-            id: {
-              type: "Identifier",
-              name: "tableOfContents",
-            },
-            init: valueToEstree(headings),
-          },
-        ],
-      },
-      source: null,
-      specifiers: [],
+export function rehypeCollectWritingPlainText() {
+  return (tree: HastRoot, file: VFileWithData): void => {
+    const parts: string[] = [];
+
+    visit(tree, (node) => {
+      if (nonProseNodeTypes.has(node.type) || (node.type === "element" && nonProseTagNames.has(node.tagName))) {
+        return SKIP;
+      }
+
+      if (node.type === "text") {
+        parts.push(node.value);
+      }
+
+      return undefined;
     });
+
+    file.data.writingPlainText = parts.join("").replace(/\s+/gu, " ").trim();
+  };
+}
+
+function exportConst(name: string, value: unknown) {
+  return {
+    type: "ExportNamedDeclaration",
+    declaration: {
+      type: "VariableDeclaration",
+      kind: "const",
+      declarations: [
+        {
+          type: "VariableDeclarator",
+          id: {
+            type: "Identifier",
+            name,
+          },
+          init: valueToEstree(value),
+        },
+      ],
+    },
+    source: null,
+    specifiers: [],
+  };
+}
+
+// Adds `tableOfContents` and `plainText` exports to every compiled post.
+export function recmaExportWritingData() {
+  return (tree: { body: unknown[] }, file: VFileWithData): void => {
+    tree.body.push(
+      exportConst("tableOfContents", file.data.writingHeadings ?? []),
+      exportConst("plainText", file.data.writingPlainText ?? ""),
+    );
   };
 }
