@@ -1,0 +1,80 @@
+# Checks every pull request, and publishes the site when `main` changes.
+#
+# - Pull request: install, type check, test and build. The result shows as a
+#   green tick or red cross on the PR.
+# - Push to `main` (which is what merging a PR does): the same checks, then the
+#   built site is published to GitHub Pages at www.akashkishore.com. Nothing is
+#   published if any check fails.
+# - "Run workflow" on the repo's Actions tab runs it by hand. Run on `main`, it
+#   republishes the site.
+#
+# The custom domain comes from Settings -> Pages, not from a CNAME file.
+
+name: Check and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only access to the code, unless a job asks for more.
+permissions:
+  contents: read
+
+# One run at a time per branch or PR. A new push to a PR stops the check of the
+# old one; on `main`, a run in progress is allowed to finish so a deploy is
+# never cut off halfway.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Type check, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Save the built site for publishing
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # publish to GitHub Pages
+      id-token: write # prove to Pages that this run is allowed to publish
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
