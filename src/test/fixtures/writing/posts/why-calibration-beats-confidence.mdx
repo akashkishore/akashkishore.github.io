@@ -1,0 +1,31 @@
+---
+slug: why-calibration-beats-confidence
+title: Why Calibration Beats Confidence
+date: 2026-01-27
+excerpt: Confidence scores are easy to display and easy to misread; calibration asks the harder question of whether they deserve belief.
+category: Science
+tags:
+  - uncertainty
+  - evaluation
+  - models
+heroImage: /writing-science.svg
+heroAlt: Curved scientific line art
+---
+
+Model confidence is seductive because it compresses uncertainty into a single number. The problem is that confidence becomes useful only when it is calibrated against reality.
+
+## The distinction
+
+A confident model says, "I am sure." A calibrated model says, "when I claim 80 percent, I am right about 80 percent of the time." Those are not remotely the same promise.
+
+## Why I care in practice
+
+In high-noise biological settings, the ranking can look strong while the probabilities are nonsense. That matters as soon as someone wants to threshold predictions, allocate wet-lab budget, or compare two models that are similar on AUC but very different in honesty.
+
+## Useful diagnostics
+
+- Reliability diagrams.
+- Expected calibration error.
+- Slice-wise checks on important subpopulations.
+
+If the probabilities will drive action, calibration is not a polish step. It is part of the model.

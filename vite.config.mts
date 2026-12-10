@@ -6,7 +6,11 @@ import remarkGfm from "remark-gfm";
 import remarkMdxFrontmatter from "remark-mdx-frontmatter";
 import { defineConfig } from "vite";
 import svgr from "vite-plugin-svgr";
-import { recmaExportWritingTableOfContents, rehypeCollectWritingHeadings } from "./src/content/writing/mdx-plugins";
+import {
+  recmaExportWritingData,
+  rehypeCollectWritingHeadings,
+  rehypeCollectWritingPlainText,
+} from "./src/content/writing/mdx-plugins";
 
 export default defineConfig({
   base: "/",
@@ -19,6 +23,7 @@ export default defineConfig({
       ],
       rehypePlugins: [
         rehypeCollectWritingHeadings,
+        rehypeCollectWritingPlainText,
         [
           rehypePrettyCode,
           {
@@ -35,7 +40,7 @@ export default defineConfig({
           },
         ],
       ],
-      recmaPlugins: [recmaExportWritingTableOfContents],
+      recmaPlugins: [recmaExportWritingData],
     }),
     react(),
     svgr(),

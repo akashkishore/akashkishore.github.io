@@ -1,0 +1,59 @@
+---
+slug: attention-is-not-enough
+title: Attention Is Not Enough for a Useful Paper Explainer
+date: 2026-04-10
+excerpt: A practical template for translating a methods-heavy paper into claims, assumptions, failure modes, and next experiments.
+category: Papers
+tags:
+  - transformers
+  - reading-notes
+  - methods
+featured: true
+heroImage: /writing-paper.svg
+heroAlt: Abstract paper-inspired hero graphic
+paperTitle: Attention Is All You Need
+paperVenue: NeurIPS
+paperYear: "2017"
+paperUrl: https://arxiv.org/abs/1706.03762
+---
+
+Most paper explainers flatten the thing that makes a paper worth reading: the structure of the argument. A useful explainer should tell you what the authors are actually claiming, what has to be true for the claim to hold, and what would make you distrust the result.
+
+## Start with the paper's verbs
+
+When I read a paper quickly, I look for the verbs before the nouns. Did the paper *show*, *measure*, *propose*, *benchmark*, or *argue* something? That choice determines the rest of the summary.
+
+For a methods paper, I usually keep four short buckets:
+
+1. What changed relative to the prior baseline.
+2. Why that change should matter.
+3. Where the paper demonstrates the effect.
+4. Where the evidence is thin.
+
+## Translate architecture into constraints
+
+The explainer gets better once the architecture turns into a list of operational constraints. For transformer papers, that often means memory scaling, data regime assumptions, and what the objective actually trains the model to preserve.
+
+An explainer should say the quiet part out loud: attention solved one bottleneck elegantly, but it did not remove the need to think about dataset construction, inductive bias, or evaluation discipline.
+
+### A small equation helps
+
+When I need one line of math to anchor the story, I keep it minimal:
+
+<Equation latex="\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V" display />
+
+
+
+The equation is useful because it names the computational object. It is not useful if the explainer stops there.
+
+## Explain the result as an experiment design choice
+
+A strong explainer usually reframes the paper as an experiment design choice. What was held fixed? What was scaled? What got compared unfairly? Which ablation actually matters?
+
+That framing forces the write-up to answer a harder question than "what is the model?" It has to answer "why should I believe this result enough to build on it?"
+
+## The output should help the next action
+
+The best reading note leaves me with a next action. Sometimes that action is to re-run a benchmark. Sometimes it is to borrow a visualization. Sometimes it is to ignore the paper completely because the claim is too coupled to a narrow training setup.
+
+That is why the explainer cannot just be descriptive. It has to be judgmental in a precise way.

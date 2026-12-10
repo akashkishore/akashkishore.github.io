@@ -1,0 +1,41 @@
+---
+slug: protein-language-models-and-what-they-hide
+title: Protein Language Models and What They Hide
+date: 2026-03-19
+excerpt: Why sequence-only models are compelling, where they overstate generality, and how I read their claims against wet-lab reality.
+category: Papers
+tags:
+  - proteins
+  - representation-learning
+  - biology
+heroImage: /writing-paper.svg
+heroAlt: Structured document graphic
+paperTitle: Biological structure and function emerge from scaling unsupervised learning to 250 million protein sequences
+paperVenue: PNAS
+paperYear: "2021"
+paperUrl: https://www.pnas.org/doi/10.1073/pnas.2016239118
+---
+
+Sequence models for proteins are attractive because they promise a clean interface: ingest many sequences, predict something meaningful, and skip some fraction of bespoke feature engineering. That story is directionally right and still incomplete.
+
+## What the models actually buy you
+
+They buy you a flexible representation layer. If your downstream task has sparse labels, a pretrained embedding often gives you a useful prior about local sequence regularities and some coarse evolutionary structure.
+
+The part that gets overstated is universality. A representation learned from sequence alone does not erase assay design, distribution shift, or the fact that many biological questions are conditional on context the model never saw.
+
+## Reading these papers against the bench
+
+I try to ask three plain questions:
+
+1. Is the downstream label stable enough to be treated as ground truth?
+2. Does the benchmark reward memorizing family structure?
+3. What is the wet-lab cost of a false positive from this model?
+
+Those questions usually tell me more than another leaderboard table.
+
+## What I keep from them
+
+I still like these papers because they changed the default starting point for many protein modeling problems. But I read them as representation papers first and biological understanding papers second.
+
+That ordering keeps expectations calibrated.
