@@ -4,7 +4,19 @@
 
 @font-face {
   font-family: "IBM Plex Mono";
-  src: url("./assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");
+  src: url("./assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/*
+  Inter Display, self-hosted (see src/assets/fonts/README.md).
+  Browsers only download the weights a page actually uses.
+*/
+@font-face {
+  font-family: "InterDisplay";
+  src: url("./assets/fonts/InterDisplay-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -12,9 +24,33 @@
 
 @font-face {
   font-family: "InterDisplay";
-  src: url("./assets/fonts/Inter.ttc") format("truetype-collection");
+  src: url("./assets/fonts/InterDisplay-Italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterDisplay";
+  src: url("./assets/fonts/InterDisplay-Medium.woff2") format("woff2");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterDisplay";
+  src: url("./assets/fonts/InterDisplay-SemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterDisplay";
+  src: url("./assets/fonts/InterDisplay-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 

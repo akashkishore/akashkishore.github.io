@@ -52,6 +52,7 @@ function MdxImage(props: ImgHTMLAttributes<HTMLImageElement>): JSX.Element {
   return (
     <figure className="my-8 space-y-3">
       <img
+        loading="lazy"
         {...rest}
         alt={alt}
         className={["w-full rounded border border-neutral-200 object-cover dark:border-neutral-800", className]
