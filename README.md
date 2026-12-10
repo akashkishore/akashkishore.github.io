@@ -67,8 +67,14 @@ Word counts and search are worked out from the post automatically.
 
 | Path | What's there |
 |---|---|
-| `src/App.tsx` | The pages, the layout and most components. |
-| `src/content/` | The site's text: `site.ts` (name, links, social icons), `home.ts`, `info.tsx` (the CV), `contact.ts` (the email address). |
+| `src/App.tsx` | The list of pages and their addresses. |
+| `src/pages/` | One file per page: `HomePage`, `InfoPage`, `WritingIndexPage` (the post list), `WritingArticlePage` (a single post) and `WritingNotFound`. A page's own sidebars are in its file. |
+| `src/components/layout/` | The frame around every page: the top bar, the three-column layout, and the default left and right sidebars. |
+| `src/components/writing/` | Pieces of the writing section: post cards, search, filters, the table of contents and the post details. |
+| `src/components/` | Smaller pieces used on several pages, like the social links. |
+| `src/hooks/` | Shared page logic, like the writing filters and setting the browser-tab title. |
+| `src/lib/` | Small helpers for dates and scrolling. |
+| `src/content/` | The site's text: `site.ts` (name, links, social icons), `home.ts` (homepage text and greetings), `info.tsx` (the CV), `contact.ts` (the email address). |
 | `src/content/writing/` | The writing posts and the code that loads them. |
 | `src/index.css` | Site-wide styles, fonts and colours. |
 | `src/assets/` | Fonts, icons and the portrait. `src/assets/fonts/README.md` explains how the fonts were made. |
