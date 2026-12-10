@@ -7,3 +7,6 @@ export const homeContent: HomeContent = {
       <li>Protein design for immunological contexts</li>
     </ul>`,
 };
+
+export const homeGreetings = ["Hello!", "നമസ്കാരം!", "வணக்கம்!"];
+export const homeGreetingIntervalMs = 2500;
