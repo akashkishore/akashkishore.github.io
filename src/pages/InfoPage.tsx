@@ -38,27 +38,27 @@ function RecognitionsList({ recognitions }: { recognitions: typeof infoContent.r
   );
 }
 
+// Name, portrait and links. On phones this goes above the CV.
 function InfoLeftRail(): JSX.Element {
   const info = infoContent;
   return (
-    <aside className="layout-rail layout-rail--left layout-rail--fit layout-rail--spacious">
-      <div>
-        <h1 className="text-5xl font-semibold tracking-tight text-pop-accent">{info.title}</h1>
-        <p className="mt-3 text-lg leading-relaxed text-neutral-500">{info.subtitle}</p>
-      </div>
-      <figure className="mt-10">
+    <>
+      <h1 className="text-4xl font-semibold tracking-tight text-pop-accent lg:text-5xl">{info.title}</h1>
+      <p className="mt-3 text-base/relaxed text-neutral-500 lg:text-lg/relaxed">{info.subtitle}</p>
+      <figure className="mt-6 lg:mt-10">
         <img src={info.portrait.src} alt={info.portrait.alt} className="square-media" />
         {info.portrait.credit ? <figcaption className="mt-3 text-sm text-neutral-500">{info.portrait.credit}</figcaption> : null}
       </figure>
-      <div className="mt-10 space-y-3 text-sm text-muted">{contactContent.email}</div>
-      <SocialLinks className="social-link-list mt-6 text-sm text-neutral-500" />
-    </aside>
+      <div className="mt-6 text-sm text-muted lg:mt-10">{contactContent.email}</div>
+      <SocialLinks className="mt-6 flex flex-wrap gap-3 text-sm text-neutral-500 lg:flex-col lg:gap-2" />
+    </>
   );
 }
 
+// Skills and recognitions. On phones this goes below the CV.
 function InfoRightRail(): JSX.Element {
   return (
-    <aside className="layout-rail layout-rail--right layout-rail--fit layout-rail--spacious">
+    <>
       <div>
         <h3 className="eyebrow-label">Skills</h3>
         <SkillsList skills={infoContent.skills} />
@@ -69,7 +69,7 @@ function InfoRightRail(): JSX.Element {
           <RecognitionsList recognitions={infoContent.recognitions} />
         </div>
       ) : null}
-    </aside>
+    </>
   );
 }
 
@@ -78,19 +78,14 @@ export function InfoPage(): JSX.Element {
   const info = infoContent;
 
   return (
-    <ThreeColFrame contentClassName="max-w-none" leftSlot={<InfoLeftRail />} rightSlot={<InfoRightRail />} columnBreakpoint="lg">
-      <section className="mobile-stack">
-        <h1 className="text-4xl font-semibold tracking-tight">{info.title}</h1>
-        <p className="text-base text-neutral-500">{info.subtitle}</p>
-        <figure>
-          <img src={info.portrait.src} alt={info.portrait.alt} className="square-media" />
-          {info.portrait.credit ? <figcaption className="mt-3 text-sm text-neutral-500">{info.portrait.credit}</figcaption> : null}
-        </figure>
-        <div className="space-y-2 text-sm text-muted">{contactContent.email}</div>
-        <SocialLinks className="flex flex-wrap gap-3 text-sm text-neutral-500" />
-      </section>
-
-      <article className="space-y-16 pt-6 lg:pt-8">
+    <ThreeColFrame
+      contentClassName="max-w-none"
+      left={<InfoLeftRail />}
+      right={<InfoRightRail />}
+      leftOnPhones="above"
+      rightOnPhones="below"
+    >
+      <article className="space-y-16">
         <section>
           <h2 className="text-3xl font-semibold leading-tight text-primary md:text-4xl">Summary</h2>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-primary">{info.summary}</p>
@@ -172,19 +167,6 @@ export function InfoPage(): JSX.Element {
             </ul>
           </section>
         ) : null}
-
-        <section className="space-y-8 lg:hidden">
-          <div>
-            <h3 className="eyebrow-label">Skills</h3>
-            <SkillsList skills={info.skills} />
-          </div>
-          {info.recognitions.length > 0 ? (
-            <div>
-              <h3 className="eyebrow-label">Recognitions</h3>
-              <RecognitionsList recognitions={info.recognitions} />
-            </div>
-          ) : null}
-        </section>
       </article>
     </ThreeColFrame>
   );

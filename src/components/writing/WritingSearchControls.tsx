@@ -12,7 +12,7 @@ export function WritingSearchControls({
   value: string;
 }): JSX.Element {
   return (
-    <div className="mt-8">
+    <div className="lg:mt-8">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="flex-1">
           <label htmlFor="writing-search" className="sr-only">

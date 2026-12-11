@@ -13,6 +13,7 @@ export function WritingArticleHeader({
     <header className={className}>
       <h1 className="text-4xl font-semibold tracking-tight text-pop-accent lg:text-5xl">{post.title}</h1>
       <p className="mt-4 text-base leading-relaxed text-muted">{post.excerpt}</p>
+      {/* On wide screens the details are in the left sidebar instead. */}
       <WritingArticleMeta post={post} className="mt-6 lg:hidden" />
       <div className="mt-6">
         <PaperCitationCard post={post} />

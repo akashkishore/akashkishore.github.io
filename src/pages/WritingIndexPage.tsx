@@ -6,57 +6,38 @@ import { WritingFeedCard } from "../components/writing/WritingFeedCard";
 import { MobileWritingFiltersDialog, WritingIndexFilters } from "../components/writing/WritingFilters";
 import { WritingSearchControls } from "../components/writing/WritingSearchControls";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { type WritingFilterValue, type WritingTopicOption, useWritingFilters } from "../hooks/useWritingFilters";
+import { type WritingFilterValue, useWritingFilters } from "../hooks/useWritingFilters";
 
+// Title, intro and post counts. On phones this goes above the search box.
 function WritingSectionIntro({
   currentCategory,
   counts,
-  className,
 }: {
   currentCategory: WritingFilterValue;
   counts: Record<WritingCategory, number>;
-  className?: string;
 }): JSX.Element {
   return (
-    <aside className={className ?? "layout-rail layout-rail--left layout-rail--fit layout-rail--spacious"}>
-      <div className="space-y-8">
-        <div>
-          {/* <p className="eyebrow-label">Writing</p> */}
-          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-pop-accent">Writing.</h1>
-          <p className="mt-4 text-base leading-relaxed text-muted">
-            I love to yap. Figured it's worth documenting while I'm at it. 
-          </p>
-        </div>
-        <div>
-          <h2 className="eyebrow-label">Categories</h2>
-          <ul className="meta-list mt-4">
-            {writingCategories.map((category) => (
-              <li key={category} className="flex items-center justify-between py-3">
-                <span className={currentCategory === category ? "font-semibold text-primary" : "text-muted"}>
-                  {category}
-                </span>
-                <span className="text-neutral-400">{counts[category]}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div className="space-y-8">
+      <div>
+        <h1 className="mt-3 text-5xl font-semibold tracking-tight text-pop-accent">Writing.</h1>
+        <p className="mt-4 text-base leading-relaxed text-muted">
+          I love to yap. Figured it's worth documenting while I'm at it.
+        </p>
       </div>
-    </aside>
-  );
-}
-
-function WritingIndexRightRail(props: {
-  currentCategory: WritingFilterValue;
-  hasActiveFilters: boolean;
-  onCategoryChange: (value: WritingFilterValue) => void;
-  onClearAll: () => void;
-  onTopicToggle: (topic: string) => void;
-  topicOptions: WritingTopicOption[];
-}): JSX.Element {
-  return (
-    <aside className="layout-rail layout-rail--right layout-rail--fit layout-rail--spacious">
-      <WritingIndexFilters {...props} />
-    </aside>
+      <div>
+        <h2 className="eyebrow-label">Categories</h2>
+        <ul className="meta-list mt-4">
+          {writingCategories.map((category) => (
+            <li key={category} className="flex items-center justify-between py-3">
+              <span className={currentCategory === category ? "font-semibold text-primary" : "text-muted"}>
+                {category}
+              </span>
+              <span className="text-neutral-400">{counts[category]}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -77,59 +58,39 @@ export function WritingIndexPage(): JSX.Element {
     toggleTopic,
     visibleCount,
   } = useWritingFilters();
+  const filterProps = {
+    currentCategory,
+    onCategoryChange: setCurrentCategory,
+    onTopicToggle: toggleTopic,
+    topicOptions,
+  };
 
+  // The filters are in the right sidebar on wide screens, and behind a "Filters" button on phones.
   return (
     <ThreeColFrame
       contentClassName="max-w-4xl"
-      leftSlot={<WritingSectionIntro currentCategory={currentCategory} counts={categoryCounts} />}
-      rightSlot={(
-        <WritingIndexRightRail
-          currentCategory={currentCategory}
-          hasActiveFilters={hasActiveFilters}
-          onCategoryChange={setCurrentCategory}
-          onClearAll={clearAll}
-          onTopicToggle={toggleTopic}
-          topicOptions={topicOptions}
-        />
-      )}
-      columnBreakpoint="lg"
+      left={<WritingSectionIntro currentCategory={currentCategory} counts={categoryCounts} />}
+      right={<WritingIndexFilters {...filterProps} />}
+      leftOnPhones="above"
     >
-      <section className="pt-6 lg:pt-8">
-        <div className="lg:hidden">
-          <WritingSectionIntro
-            currentCategory={currentCategory}
-            counts={categoryCounts}
-            className="mb-[4.5rem] border-b border-neutral-200 pb-8 dark:border-neutral-800"
-          />
-        </div>
+      <section>
         <WritingSearchControls
           hasActiveFilters={hasActiveFilters}
           onChange={setSearchInput}
           onClearAll={clearAll}
           value={searchInput}
         />
-        <div className="mt-6 flex items-center justify-between lg:hidden">
-          <button
-            type="button"
-            onClick={() => setIsMobileFiltersOpen(true)}
-            className="rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-primary dark:border-neutral-700"
-          >
-            Filters
-          </button>
-          <p className="text-sm text-muted">{visibleCount} visible</p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsMobileFiltersOpen(true)}
+          className="mt-6 block rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-primary dark:border-neutral-700 lg:hidden"
+        >
+          Filters
+        </button>
       </section>
 
       {isMobileFiltersOpen ? (
-        <MobileWritingFiltersDialog
-          currentCategory={currentCategory}
-          hasActiveFilters={hasActiveFilters}
-          onCategoryChange={setCurrentCategory}
-          onClearAll={clearAll}
-          onClose={() => setIsMobileFiltersOpen(false)}
-          onTopicToggle={toggleTopic}
-          topicOptions={topicOptions}
-        />
+        <MobileWritingFiltersDialog {...filterProps} onClose={() => setIsMobileFiltersOpen(false)} />
       ) : null}
 
       {featuredPosts.length > 0 ? (

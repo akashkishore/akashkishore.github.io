@@ -1,6 +1,7 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
+import type { WritingCategory } from "./writing/categories";
 
-export type WritingCategory = "Papers" | "Cooking" | "Science" | "Misc";
+export type { WritingCategory };
 
 export interface WritingMeta {
   slug: string;
@@ -53,7 +54,7 @@ export interface SiteContent {
 }
 
 export interface HomeContent {
-  headline: string;
+  headline: ReactNode;
 }
 
 export interface ContactContent {

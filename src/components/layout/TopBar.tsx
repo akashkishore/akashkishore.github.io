@@ -7,6 +7,28 @@ import PlusIcon from "../../assets/svgs/icons/plus.svg?react";
 import { siteContent } from "../../content/site";
 import { useTheme } from "../../theme";
 
+// Shown in the top bar on wide screens, and in the menu on phones.
+function ThemeToggle({ className }: { className?: string }): JSX.Element {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className={`inline-flex items-center gap-2 rounded px-2 py-1 text-xs uppercase tracking-[0.2em] text-muted hover:bg-neutral-100 dark:hover:bg-neutral-800 ${className ?? ""}`}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+      aria-pressed={isDark}
+    >
+      {isDark ? (
+        <SunIcon className="h-4 w-4 text-yellow-400" aria-hidden="true" />
+      ) : (
+        <MoonIcon className="h-4 w-4 text-blue-900" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
 export function TopBar(): JSX.Element {
   const location = useLocation();
   const { pathname, hash } = location;
@@ -14,9 +36,6 @@ export function TopBar(): JSX.Element {
   const [now, setNow] = useState(() => new Date());
   const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileNavRef = useRef<HTMLDivElement | null>(null);
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === "dark";
-  const toggleLabel = isDark ? "Light" : "Dark";
   const { label: currentLocationLabel, timeZone } = siteContent.currentLocation;
 
   useEffect(() => {
@@ -64,6 +83,8 @@ export function TopBar(): JSX.Element {
     minute: "2-digit",
     timeZone,
   }).format(now);
+  // Shown in the top bar on wide screens, and in the menu on phones.
+  const clockText = `${formattedDate} · ${formattedTime} · ${currentLocationLabel}`;
 
   const renderNavLinks = (linkClassName: (isActive: boolean) => string, onLinkClick?: () => void) =>
     siteContent.nav.map((item) => {
@@ -119,22 +140,8 @@ export function TopBar(): JSX.Element {
           <PlusIcon className="h-5 w-5" aria-hidden="true" />
         </motion.button>
         <div className="hidden items-center gap-3 text-primary lg:flex">
-          <span>
-            {formattedDate} · {formattedTime} · {currentLocationLabel}
-          </span>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex items-center gap-2 rounded px-2 py-1 text-xs uppercase tracking-[0.2em] text-muted hover:bg-neutral-100 dark:hover:bg-neutral-800"
-            aria-label={`Switch to ${toggleLabel.toLowerCase()} mode`}
-            aria-pressed={isDark}
-          >
-            {isDark ? (
-              <SunIcon className="h-4 w-4 text-yellow-400" aria-hidden="true" />
-            ) : (
-              <MoonIcon className="h-4 w-4 text-blue-900" aria-hidden="true" />
-            )}
-          </button>
+          <span>{clockText}</span>
+          <ThemeToggle />
         </div>
       </div>
       <AnimatePresence>
@@ -164,22 +171,8 @@ export function TopBar(): JSX.Element {
                   () => setMenuOpen(false),
                 )}
                 <div className="mt-3 flex flex-col gap-2 border-t border-neutral-200 pt-3 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                  <span>
-                    {formattedDate} · {formattedTime} · {currentLocationLabel}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    className="inline-flex w-min items-center gap-2 px-2 py-1 text-xs uppercase tracking-[0.2em] text-muted hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                    aria-label={`Switch to ${toggleLabel.toLowerCase()} mode`}
-                    aria-pressed={isDark}
-                  >
-                    {isDark ? (
-                      <SunIcon className="h-4 w-4 text-yellow-400" aria-hidden="true" />
-                    ) : (
-                      <MoonIcon className="h-4 w-4 text-blue-900" aria-hidden="true" />
-                    )}
-                  </button>
+                  <span>{clockText}</span>
+                  <ThemeToggle className="w-min" />
                 </div>
               </nav>
             </motion.div>

@@ -74,7 +74,7 @@ function ScrollToTopHarness() {
 test('routes #/writing to the writing index with featured posts first', () => {
   renderAt('#/writing');
 
-  expect(screen.getAllByRole('heading', { name: 'Writing.' }).length).toBeGreaterThan(0);
+  expect(screen.getByRole('heading', { name: 'Writing.' })).toBeInTheDocument();
 
   const featured = within(screen.getByTestId('featured-posts'));
   const featuredHeadings = featured.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
@@ -102,7 +102,7 @@ test('routes #/writing to the writing index with featured posts first', () => {
 test('category filter updates the visible writing feed', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'Science' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Science' }));
 
   const featured = within(screen.getByTestId('featured-posts'));
   expect(featured.getByRole('heading', { name: 'Single-Cell QC Is Mostly About Triage' })).toBeInTheDocument();
@@ -116,7 +116,7 @@ test('category filter updates the visible writing feed', async () => {
 test('topic chips render as interactive controls and filter the writing feed', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'transformers · 1' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'transformers · 1' }));
 
   await waitFor(() => {
     const featured = within(screen.getByTestId('featured-posts'));
@@ -130,8 +130,8 @@ test('topic chips render as interactive controls and filter the writing feed', a
 test('multiple topic filters use AND matching', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'reading-notes · 1' })[0]);
-  await userEvent.click(screen.getAllByRole('button', { name: 'methods · 1' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'reading-notes · 1' }));
+  await userEvent.click(screen.getByRole('button', { name: 'methods · 1' }));
 
   await waitFor(() => {
     expect(screen.getByRole('heading', { name: 'Attention Is Not Enough for a Useful Paper Explainer' })).toBeInTheDocument();
@@ -143,8 +143,8 @@ test('multiple topic filters use AND matching', async () => {
 test('search combines with category and topic filters', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'Papers' })[0]);
-  await userEvent.click(screen.getAllByRole('button', { name: 'transformers · 1' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Papers' }));
+  await userEvent.click(screen.getByRole('button', { name: 'transformers · 1' }));
   await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'verbs');
 
   await waitFor(() => {
@@ -172,25 +172,25 @@ test('search is case-insensitive and matches article body text', async () => {
 test('topic list updates when category changes', async () => {
   renderAt('#/writing');
 
-  expect(screen.getAllByRole('button', { name: 'lentils · 1' }).length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: 'lentils · 1' })).toBeInTheDocument();
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'Papers' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Papers' }));
 
   await waitFor(() => {
     expect(screen.queryAllByRole('button', { name: 'lentils · 1' })).toHaveLength(0);
   });
 
-  expect(screen.getAllByRole('button', { name: 'proteins · 1' }).length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: 'proteins · 1' })).toBeInTheDocument();
 });
 
 test('topic list updates when search narrows results and selected topics remain visible', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'transformers · 1' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'transformers · 1' }));
   await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'protein');
 
   await waitFor(() => {
-    expect(screen.getAllByRole('button', { name: 'transformers · 0' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'transformers · 0' })).toBeInTheDocument();
   });
 
   expect(screen.queryByRole('heading', { name: 'Attention Is Not Enough for a Useful Paper Explainer' })).not.toBeInTheDocument();
@@ -203,16 +203,16 @@ test('url params restore category, topics, and search state on initial load', as
     expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('verbs');
   });
 
-  expect(screen.getAllByRole('button', { name: 'Papers' })[0]).toHaveClass('font-semibold');
-  expect(screen.getAllByRole('button', { name: 'transformers · 1' })[0]).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Papers' })).toHaveClass('font-semibold');
+  expect(screen.getByRole('button', { name: 'transformers · 1' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('heading', { name: 'Attention Is Not Enough for a Useful Paper Explainer' })).toBeInTheDocument();
 });
 
 test('clear all resets category, topics, and search', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'Papers' })[0]);
-  await userEvent.click(screen.getAllByRole('button', { name: 'transformers · 1' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Papers' }));
+  await userEvent.click(screen.getByRole('button', { name: 'transformers · 1' }));
   await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'verbs');
 
   await waitFor(() => {
@@ -227,14 +227,14 @@ test('clear all resets category, topics, and search', async () => {
 
   const feed = within(screen.getByTestId('writing-feed'));
   expect(feed.getByRole('heading', { name: 'How I Take Notes for Technical Work' })).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: 'transformers · 1' })[0]).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('button', { name: 'transformers · 1' })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('empty state appears when combined filters yield no matches', async () => {
   renderAt('#/writing');
 
-  await userEvent.click(screen.getAllByRole('button', { name: 'Cooking' })[0]);
-  await userEvent.click(screen.getAllByRole('button', { name: 'lentils · 1' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Cooking' }));
+  await userEvent.click(screen.getByRole('button', { name: 'lentils · 1' }));
   await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'mitochondrial');
 
   await waitFor(() => {
@@ -245,10 +245,11 @@ test('empty state appears when combined filters yield no matches', async () => {
 test('routes #/writing/:slug to an article with metadata, toc, equation, and syntax highlighting', () => {
   const { container } = renderAt('#/writing/attention-is-not-enough');
 
-  expect(screen.getAllByRole('heading', { name: 'Attention Is Not Enough for a Useful Paper Explainer' }).length).toBeGreaterThan(0);
+  expect(screen.getByRole('heading', { name: 'Attention Is Not Enough for a Useful Paper Explainer' })).toBeInTheDocument();
   expect(screen.getAllByText('Attention Is All You Need').length).toBeGreaterThan(0);
-  expect(screen.getAllByRole('link', { name: 'Open paper' })[0]).toHaveAttribute('href', 'https://arxiv.org/abs/1706.03762');
-  expect(screen.getAllByRole('img', { name: 'Abstract paper-inspired hero graphic' })).toHaveLength(2);
+  expect(screen.getByRole('link', { name: 'Open paper' })).toHaveAttribute('href', 'https://arxiv.org/abs/1706.03762');
+  // The hero image is in the page once; on phones the left sidebar moves above the article.
+  expect(screen.getByRole('img', { name: 'Abstract paper-inspired hero graphic' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: "Start with the paper's verbs" })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Translate architecture into constraints' })).toBeInTheDocument();
   expect(screen.getByText(/\\mathrm{Attention}/)).toBeInTheDocument();
@@ -410,4 +411,58 @@ test('missing writing slug shows a not-found state', () => {
 
   expect(screen.getByRole('heading', { name: 'Post not found.' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Back to writing' })).toBeInTheDocument();
+});
+
+test('homepage shows the greeting, portrait and social links once', () => {
+  renderAt('#/');
+
+  expect(screen.getByRole('heading', { name: /I'm Akash/ })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Portrait' })).toBeInTheDocument();
+  // On phones only the icons show, but the link still has its name.
+  expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/akashkishore');
+});
+
+test('info page shows its header and skills once', () => {
+  renderAt('#/info');
+
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'GitHub' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument();
+});
+
+test('writing index shows one clear button and one post count', () => {
+  renderAt('#/writing');
+
+  expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Clear all filters' })).not.toBeInTheDocument();
+  expect(screen.getByText('9 visible')).toBeInTheDocument();
+});
+
+test('search box keeps a trailing space when the results update', async () => {
+  renderAt('#/writing');
+  const search = screen.getByRole('searchbox', { name: 'Search' });
+
+  await userEvent.type(search, 'protein ');
+  await waitFor(() => {
+    expect(window.location.hash).toBe('#/writing?q=protein');
+  });
+  await userEvent.keyboard('language');
+
+  expect(search).toHaveValue('protein language');
+});
+
+test('following a link to the writing page clears the search box and filters', async () => {
+  renderAt('#/writing?category=Papers&q=verbs');
+  expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('verbs');
+
+  await userEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Writing' }));
+
+  await waitFor(() => {
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
+  });
+  expect(screen.getByRole('button', { name: 'All posts' })).toHaveClass('font-semibold');
+
+  // The old search text must not be written back into the address once the box settles.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  expect(window.location.hash).toBe('#/writing');
 });
