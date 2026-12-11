@@ -59,22 +59,7 @@
   :root {
     font-family: "InterDisplay", sans-serif;
     font-feature-settings: "liga" 1, "calt" 1;
-    --layout-left-rail-bg: #ffffff;
-    --layout-center-bg: #ffffff;
-    --layout-right-rail-bg: #ffffff;
     --accent-pop: #f0027f;
-    --layout-rail-padding-top: 2.5rem;
-    --layout-rail-padding-top-lg: 5rem;
-    --layout-rail-padding-left: 2.5rem;
-    --layout-rail-padding-right: 2.5rem;
-    --layout-rail-viewport-tail-space: 0.75rem;
-    --layout-rail-fit-tail-space: 4rem;
-    --layout-scroll-bottom-space: 4rem;
-  }
-  .dark {
-    --layout-left-rail-bg: #000000;
-    --layout-center-bg: #000000;
-    --layout-right-rail-bg: #000000;
   }
   .theme-transition,
   .theme-transition *,
@@ -138,56 +123,6 @@
 }
 
 @layer components {
-  .layout-rail {
-    @apply hidden w-full lg:flex lg:h-full lg:min-h-full lg:flex-col;
-  }
-
-  .layout-rail--left {
-    padding-right: var(--layout-rail-padding-right);
-  }
-
-  .layout-rail--right {
-    padding-left: var(--layout-rail-padding-left);
-  }
-
-  .layout-rail--viewport {
-    min-height: 100%;
-  }
-
-  .layout-rail--fit {
-    min-height: 100%;
-  }
-
-  .layout-rail--spacious {
-    padding-top: var(--layout-rail-padding-top);
-  }
-
-  .layout-rail--detail {
-    padding-top: var(--layout-rail-padding-top);
-  }
-
-  @media (min-width: 1024px) {
-    .layout-rail--spacious {
-      padding-top: var(--layout-rail-padding-top-lg);
-    }
-
-    .layout-rail--fit {
-      height: auto;
-    }
-
-    .layout-rail--detail {
-      padding-top: 3rem;
-    }
-  }
-
-  .mobile-stack {
-    @apply lg:hidden space-y-6;
-  }
-
-  .mobile-divider-section {
-    @apply border-t border-neutral-200 pt-6;
-  }
-
   .square-media {
     @apply w-full aspect-[4/4] object-cover rounded;
   }
@@ -206,14 +141,6 @@
 
   .pill-tag {
     @apply rounded-full border border-neutral-200 px-2.5 py-1;
-  }
-
-  .social-link-list {
-    @apply flex flex-col gap-2;
-  }
-
-  .social-link {
-    @apply inline-flex items-center gap-2 hover:underline underline-offset-4;
   }
 
   .text-pop-accent {

@@ -41,9 +41,9 @@ function WritingTopicControls({
 }: {
   onToggle: (topic: string) => void;
   options: WritingTopicOption[];
-}): JSX.Element {
+}): JSX.Element | null {
   if (options.length === 0) {
-    return <></>;
+    return null;
   }
 
   return (
@@ -70,56 +70,32 @@ function WritingTopicControls({
   );
 }
 
-export function WritingIndexFilters({
-  currentCategory,
-  hasActiveFilters,
-  onCategoryChange,
-  onClearAll,
-  onTopicToggle,
-  topicOptions,
-}: {
+type WritingIndexFiltersProps = {
   currentCategory: WritingFilterValue;
-  hasActiveFilters: boolean;
   onCategoryChange: (value: WritingFilterValue) => void;
-  onClearAll: () => void;
   onTopicToggle: (topic: string) => void;
   topicOptions: WritingTopicOption[];
-}): JSX.Element {
+};
+
+// "Clear all" sits next to the search box, so it isn't repeated here.
+export function WritingIndexFilters({
+  currentCategory,
+  onCategoryChange,
+  onTopicToggle,
+  topicOptions,
+}: WritingIndexFiltersProps): JSX.Element {
   return (
     <div>
       <WritingFilterControls value={currentCategory} onChange={onCategoryChange} />
       <WritingTopicControls options={topicOptions} onToggle={onTopicToggle} />
-      <div className="mt-10 border-t border-neutral-200 pt-6 dark:border-neutral-800">
-        <button
-          type="button"
-          onClick={onClearAll}
-          className={`text-sm ${hasActiveFilters ? "text-primary hover:underline underline-offset-4" : "text-neutral-400"}`}
-          disabled={!hasActiveFilters}
-        >
-          Clear all filters
-        </button>
-      </div>
     </div>
   );
 }
 
 export function MobileWritingFiltersDialog({
-  currentCategory,
-  hasActiveFilters,
-  onCategoryChange,
-  onClearAll,
   onClose,
-  onTopicToggle,
-  topicOptions,
-}: {
-  currentCategory: WritingFilterValue;
-  hasActiveFilters: boolean;
-  onCategoryChange: (value: WritingFilterValue) => void;
-  onClearAll: () => void;
-  onClose: () => void;
-  onTopicToggle: (topic: string) => void;
-  topicOptions: WritingTopicOption[];
-}): JSX.Element {
+  ...filterProps
+}: WritingIndexFiltersProps & { onClose: () => void }): JSX.Element {
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -147,14 +123,7 @@ export function MobileWritingFiltersDialog({
             Close
           </button>
         </div>
-        <WritingIndexFilters
-          currentCategory={currentCategory}
-          hasActiveFilters={hasActiveFilters}
-          onCategoryChange={onCategoryChange}
-          onClearAll={onClearAll}
-          onTopicToggle={onTopicToggle}
-          topicOptions={topicOptions}
-        />
+        <WritingIndexFilters {...filterProps} />
       </div>
     </div>
   );

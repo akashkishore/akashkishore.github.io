@@ -1,5 +1,8 @@
-import type { WritingCategory, WritingHeading, WritingMeta, WritingPost } from "../types";
+import type { WritingHeading, WritingMeta, WritingPost } from "../types";
+import { isWritingCategory } from "./categories";
 import { postModules } from "./post-modules";
+
+export { writingCategories } from "./categories";
 
 // The extra exports come from the MDX plugins in ./mdx-plugins.ts.
 type MdxModule = {
@@ -8,9 +11,6 @@ type MdxModule = {
   tableOfContents?: WritingHeading[];
   plainText?: string;
 };
-
-const categoryOrder: WritingCategory[] = ["Papers", "Cooking", "Science", "Misc"];
-const categorySet = new Set<WritingCategory>(categoryOrder);
 
 function ensureMeta(value: WritingMeta | undefined, modulePath: string): WritingMeta {
   if (!value) {
@@ -24,7 +24,7 @@ function ensureMeta(value: WritingMeta | undefined, modulePath: string): Writing
     }
   }
 
-  if (!categorySet.has(value.category)) {
+  if (!isWritingCategory(value.category)) {
     throw new Error(`Writing module "${modulePath}" has invalid category "${value.category}"`);
   }
 
@@ -72,8 +72,6 @@ export const writingPosts: WritingPost[] = Object.entries(postModules as Record<
     };
   })
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-
-export const writingCategories = categoryOrder;
 
 export function getWritingPostBySlug(slug: string | undefined): WritingPost | undefined {
   return writingPosts.find((post) => post.slug === slug);

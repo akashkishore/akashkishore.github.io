@@ -12,9 +12,11 @@ import { WritingTableOfContents } from "../components/writing/WritingTableOfCont
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { WritingNotFound } from "./WritingNotFound";
 
+// Hero image and the post's details. On phones only the image shows here, above the title;
+// the details sit under the title instead (see WritingArticleHeader), so they don't come first.
 function WritingArticleLeftRail({ post }: { post: WritingPost }): JSX.Element {
   return (
-    <aside className="layout-rail layout-rail--left layout-rail--fit layout-rail--detail gap-8">
+    <>
       {post.heroImage ? (
         <figure className="space-y-3">
           <img
@@ -25,16 +27,8 @@ function WritingArticleLeftRail({ post }: { post: WritingPost }): JSX.Element {
           {post.heroAlt ? <figcaption className="text-sm text-muted">{post.heroAlt}</figcaption> : null}
         </figure>
       ) : null}
-      <WritingArticleMeta post={post} />
-    </aside>
-  );
-}
-
-function WritingArticleRightRail({ post }: { post: WritingPost }): JSX.Element {
-  return (
-    <aside className="layout-rail layout-rail--right layout-rail--fit layout-rail--detail">
-      <WritingTableOfContents headings={post.headings} />
-    </aside>
+      <WritingArticleMeta post={post} className={`hidden lg:block ${post.heroImage ? "mt-8" : ""}`} />
+    </>
   );
 }
 
@@ -53,22 +47,12 @@ export function WritingArticlePage(): JSX.Element {
   return (
     <ThreeColFrame
       contentClassName="max-w-none"
-      leftSlot={<WritingArticleLeftRail post={post} />}
-      rightSlot={<WritingArticleRightRail post={post} />}
-      columnBreakpoint="lg"
+      left={<WritingArticleLeftRail post={post} />}
+      right={<WritingTableOfContents headings={post.headings} />}
+      leftOnPhones={post.heroImage ? "above" : "hidden"}
+      compactTop
     >
-      <article className="pb-16 pt-6 lg:pt-0">
-        {post.heroImage ? (
-          <figure className="mb-8 space-y-3 lg:hidden">
-            <img
-              src={post.heroImage}
-              alt={post.heroAlt ?? post.title}
-              className="square-media rounded-2xl border border-neutral-200 dark:border-neutral-800"
-            />
-            {post.heroAlt ? <figcaption className="text-sm text-muted">{post.heroAlt}</figcaption> : null}
-          </figure>
-        ) : null}
-
+      <article className="lg:pb-16">
         <WritingArticleHeader post={post} className="mb-10" />
 
         <RenderErrorBoundary
