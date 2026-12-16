@@ -68,7 +68,7 @@ Word counts and search are worked out from the post automatically.
 | Path | What's there |
 |---|---|
 | `src/App.tsx` | The list of pages and their addresses. |
-| `src/pages/` | One file per page: `HomePage`, `InfoPage`, `WritingIndexPage` (the post list), `WritingArticlePage` (a single post) and `WritingNotFound`. A page's own sidebars are in its file. |
+| `src/pages/` | One file per page: `HomePage`, `InfoPage`, `WritingIndexPage` (the post list), `WritingArticlePage` (a single post) and `NotFoundPage` (unknown addresses and missing posts). A page's own sidebars are in its file. |
 | `src/components/layout/` | The frame around every page: the top bar, the three-column layout, and the default left and right sidebars. On phones the columns stack: each page says whether its sidebars go above or below the main column, or are left out (`ThreeColFrame.tsx`). |
 | `src/components/writing/` | Pieces of the writing section: post cards, search, filters, the table of contents and the post details. |
 | `src/components/` | Smaller pieces, like the social links and the homepage greeting. |
@@ -76,7 +76,9 @@ Word counts and search are worked out from the post automatically.
 | `src/lib/` | Small helpers for dates and scrolling. |
 | `src/content/` | The site's text: `site.ts` (name, links, social icons), `home.tsx` (homepage text and greetings), `info.tsx` (the CV), `contact.ts` (the email address). |
 | `src/content/writing/` | The writing posts, the list of categories (`categories.ts`), and the code that loads them. |
-| `src/index.css` | Site-wide styles, fonts and colours. |
+| `src/index.css` | Site-wide styles and fonts, and the light and dark values of the site's named colours. |
+| `tailwind.config.js` | The named colours: `text-primary` (main text), `text-muted` (secondary text), `text-subtle` (dates, counts, labels) and `border-line` (borders and dividers). Use these instead of greys like `text-neutral-500`, so dark mode and contrast stay right. |
+| `index.html` | The page every address loads: the browser-tab title, the description and link-preview tags, and a small script that picks light or dark before the page is drawn. |
 | `src/assets/` | Fonts, icons and the portrait. `src/assets/fonts/README.md` explains how the fonts were made. |
-| `public/` | Files served as they are: the browser-tab icons, `manifest.json` and the post images. |
+| `public/` | Files served as they are: the browser-tab icons, `manifest.json`, the link-preview image (`og-image.jpg`) and the post images. |
 | `src/test/` | Sample posts used by the tests, so the tests don't depend on real posts. |

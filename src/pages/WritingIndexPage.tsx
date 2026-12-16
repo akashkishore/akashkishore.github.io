@@ -32,7 +32,7 @@ function WritingSectionIntro({
               <span className={currentCategory === category ? "font-semibold text-primary" : "text-muted"}>
                 {category}
               </span>
-              <span className="text-neutral-400">{counts[category]}</span>
+              <span className="text-subtle">{counts[category]}</span>
             </li>
           ))}
         </ul>
@@ -83,6 +83,7 @@ export function WritingIndexPage(): JSX.Element {
         <button
           type="button"
           onClick={() => setIsMobileFiltersOpen(true)}
+          aria-haspopup="dialog"
           className="mt-6 block rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-primary dark:border-neutral-700 lg:hidden"
         >
           Filters
@@ -97,7 +98,7 @@ export function WritingIndexPage(): JSX.Element {
         <section className="mt-10">
           <div className="mb-5 flex items-end justify-between">
             <h2 className="text-lg font-semibold">Featured</h2>
-            <p className="text-xs uppercase tracking-[0.16em] text-neutral-500">Pinned at the top</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-subtle">Pinned at the top</p>
           </div>
           <div className="space-y-5" data-testid="featured-posts">
             {featuredPosts.map((post) => (

@@ -18,7 +18,6 @@ function ThemeToggle({ className }: { className?: string }): JSX.Element {
       onClick={toggleTheme}
       className={`inline-flex items-center gap-2 rounded px-2 py-1 text-xs uppercase tracking-[0.2em] text-muted hover:bg-neutral-100 dark:hover:bg-neutral-800 ${className ?? ""}`}
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-      aria-pressed={isDark}
     >
       {isDark ? (
         <SunIcon className="h-4 w-4 text-yellow-400" aria-hidden="true" />
@@ -72,9 +71,19 @@ export function TopBar(): JSX.Element {
       setMenuOpen(false);
     };
 
+    // Escape closes the menu, and puts keyboard focus back on the menu button.
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        toggleButtonRef.current?.focus();
+      }
+    };
+
     window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [menuOpen]);
 
@@ -95,7 +104,8 @@ export function TopBar(): JSX.Element {
         const targetHash = item.href.slice(hashIndex);
         isActive = pathname === basePath && hash === targetHash;
       } else if (item.href === "/") {
-        isActive = pathname === "/";
+        // Not while "Contact" (/#contact) is the active one.
+        isActive = pathname === "/" && !hash;
       } else {
         isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
       }
@@ -105,6 +115,7 @@ export function TopBar(): JSX.Element {
           key={item.href}
           to={item.href}
           className={linkClassName(isActive)}
+          aria-current={isActive ? "page" : undefined}
           onClick={onLinkClick}
         >
           {item.label}
@@ -113,7 +124,7 @@ export function TopBar(): JSX.Element {
     });
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200 bg-white/70 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/70">
+    <header className="fixed top-0 left-0 right-0 z-40 border-b border-line bg-white/70 backdrop-blur dark:bg-neutral-900/70">
       <div className="mx-auto flex h-12 max-w-[1400px] items-center justify-between px-5 text-sm">
         <div className="flex items-center gap-2">
           <Link to="/" className="font-semibold text-primary hover:underline underline-offset-4">
@@ -132,11 +143,10 @@ export function TopBar(): JSX.Element {
           className="inline-flex items-center justify-center px-2 py-1 text-muted lg:hidden"
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
-          aria-label="Toggle navigation"
+          aria-label="Menu"
           animate={{ rotate: menuOpen ? 45 : 0 }}
           transition={{ duration: 0.25, ease: "easeInOut" }}
         >
-          <span className="sr-only">Open navigation</span>
           <PlusIcon className="h-5 w-5" aria-hidden="true" />
         </motion.button>
         <div className="hidden items-center gap-3 text-primary lg:flex">
@@ -159,7 +169,7 @@ export function TopBar(): JSX.Element {
             <motion.div
               key="mobile-nav"
               ref={mobileNavRef}
-              className="fixed top-12 left-0 right-0 z-40 border-b border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-[0_10px_30px_rgba(15,23,42,0.35)] lg:hidden"
+              className="fixed top-12 left-0 right-0 z-40 border-b border-line bg-white shadow-sm dark:bg-neutral-900 dark:shadow-[0_10px_30px_rgba(15,23,42,0.35)] lg:hidden"
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
@@ -170,7 +180,7 @@ export function TopBar(): JSX.Element {
                   (isActive) => `text-base ${isActive ? "font-semibold text-primary" : "text-muted"}`,
                   () => setMenuOpen(false),
                 )}
-                <div className="mt-3 flex flex-col gap-2 border-t border-neutral-200 pt-3 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3 text-sm text-subtle">
                   <span>{clockText}</span>
                   <ThemeToggle className="w-min" />
                 </div>

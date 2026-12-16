@@ -1,4 +1,5 @@
-import { type JSX, useEffect } from "react";
+import { type JSX, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { writingCategories } from "../../content/writing";
 import type { WritingFilterValue, WritingTopicOption } from "../../hooks/useWritingFilters";
 
@@ -47,7 +48,7 @@ function WritingTopicControls({
   }
 
   return (
-    <div className="mt-10 border-t border-neutral-200 pt-6 dark:border-neutral-800">
+    <div className="mt-10 border-t border-line pt-6">
       <h2 className="eyebrow-label">Browse by topic</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {options.map((option) => (
@@ -96,35 +97,84 @@ export function MobileWritingFiltersDialog({
   onClose,
   ...filterProps
 }: WritingIndexFiltersProps & { onClose: () => void }): JSX.Element {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
       }
     };
+    // From 1024px wide the filters are in the sidebar, so the panel isn't needed.
+    const wideScreen = window.matchMedia("(min-width: 1024px)");
+    const handleWidthChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        onClose();
+      }
+    };
 
     window.addEventListener("keydown", handleEscape);
+    wideScreen.addEventListener("change", handleWidthChange);
 
-    return () => window.removeEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      wideScreen.removeEventListener("change", handleWidthChange);
+    };
   }, [onClose]);
 
-  return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filter posts">
-      <button
-        type="button"
-        aria-label="Close filters"
-        className="absolute inset-0 bg-black/50"
-        onClick={onClose}
-      />
-      <div className="absolute inset-x-4 top-6 max-h-[calc(100vh-3rem)] overflow-y-auto rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-neutral-800 dark:bg-black">
+  // While the panel is open, keyboard focus moves into it and can't reach the page behind
+  // (`inert`), and the page behind doesn't scroll. On close, focus goes back to the button
+  // that opened the panel.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) {
+      return;
+    }
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const background = [...document.body.children].filter(
+      (element): element is HTMLElement => element instanceof HTMLElement && element !== dialog && !element.inert,
+    );
+    const previousOverflow = document.body.style.overflow;
+
+    background.forEach((element) => {
+      element.inert = true;
+    });
+    document.body.style.overflow = "hidden";
+    dialog.focus();
+
+    return () => {
+      background.forEach((element) => {
+        element.inert = false;
+      });
+      document.body.style.overflow = previousOverflow;
+      opener?.focus();
+    };
+  }, []);
+
+  // Rendered at the end of <body>, outside the page, so the page can be made inert.
+  return createPortal(
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 outline-none lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="writing-filters-title"
+    >
+      {/* Tapping outside the panel closes it. Keyboard users have Escape and the Close button. */}
+      <div aria-hidden="true" className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="absolute inset-x-4 top-6 max-h-[calc(100vh-3rem)] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-white p-6 shadow-2xl dark:bg-black">
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-primary">Filters</h2>
+          <h2 id="writing-filters-title" className="text-lg font-semibold text-primary">
+            Filters
+          </h2>
           <button type="button" onClick={onClose} className="text-sm text-muted hover:text-primary">
             Close
           </button>
         </div>
         <WritingIndexFilters {...filterProps} />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

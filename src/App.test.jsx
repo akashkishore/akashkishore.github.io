@@ -77,7 +77,7 @@ test('routes #/writing to the writing index with featured posts first', () => {
   expect(screen.getByRole('heading', { name: 'Writing.' })).toBeInTheDocument();
 
   const featured = within(screen.getByTestId('featured-posts'));
-  const featuredHeadings = featured.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
+  const featuredHeadings = featured.getAllByRole('heading', { level: 3 }).map((node) => node.textContent);
   expect(featuredHeadings).toEqual([
     'Single-Cell QC Is Mostly About Triage',
     'Attention Is Not Enough for a Useful Paper Explainer',
@@ -86,7 +86,7 @@ test('routes #/writing to the writing index with featured posts first', () => {
   ]);
 
   const feed = within(screen.getByTestId('writing-feed'));
-  const feedHeadings = feed.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
+  const feedHeadings = feed.getAllByRole('heading', { level: 3 }).map((node) => node.textContent);
   expect(feedHeadings).toEqual([
     'How I Take Notes for Technical Work',
     'Protein Language Models and What They Hide',
@@ -397,6 +397,92 @@ test('ScrollToTop ignores hash-only navigation but resets on pathname changes', 
   windowScrollTo.mockRestore();
 });
 
+test('ScrollToTop scrolls to the section named in the address, again on each new link', async () => {
+  function Harness() {
+    const navigate = useNavigate();
+    return (
+      <>
+        <ScrollToTop />
+        <button type="button" onClick={() => navigate('/page#target')}>Go to target</button>
+        <Routes>
+          <Route path="/page" element={<section id="target">Target</section>} />
+        </Routes>
+      </>
+    );
+  }
+  render(
+    <MemoryRouter initialEntries={['/page']}>
+      <Harness />
+    </MemoryRouter>,
+  );
+  const scrollIntoView = vi.spyOn(screen.getByText('Target'), 'scrollIntoView');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Go to target' }));
+  expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Go to target' }));
+  expect(scrollIntoView).toHaveBeenCalledTimes(2);
+});
+
+test('Contact in the top bar goes to the contact section on the homepage', async () => {
+  const scrollIntoView = vi.spyOn(window.HTMLElement.prototype, 'scrollIntoView');
+  renderAt('#/info');
+
+  await userEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Contact' }));
+
+  expect(window.location.hash).toBe('#/#contact');
+  const contactSection = screen.getByRole('heading', { level: 2, name: 'Get in touch' }).closest('section');
+  expect(scrollIntoView.mock.contexts.at(-1)).toBe(contactSection);
+  scrollIntoView.mockRestore();
+  const banner = within(screen.getByRole('banner'));
+  expect(banner.getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'page');
+  expect(banner.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+});
+
+test('unknown addresses show a page-not-found page', () => {
+  renderAt('#/no-such-page');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Page not found.' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Go to the homepage' })).toHaveAttribute('href', '#/');
+  expect(document.title).toBe('Page not found | Akash');
+  // The greeting is still there, but isn't a second page heading.
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+});
+
+test('Escape closes the phone menu and returns focus to the menu button', async () => {
+  renderAt('#/');
+  const menuButton = screen.getByRole('button', { name: 'Menu' });
+
+  await userEvent.click(menuButton);
+  expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  screen.getAllByRole('link', { name: 'Writing' }).at(-1).focus();
+
+  await userEvent.keyboard('{Escape}');
+
+  expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  expect(menuButton).toHaveFocus();
+});
+
+test('the phone filters panel holds focus, stops the page scrolling, and gives focus back', async () => {
+  renderAt('#/writing');
+  const filtersButton = screen.getByRole('button', { name: 'Filters' });
+  const page = filtersButton.closest('body > *');
+
+  await userEvent.click(filtersButton);
+
+  const dialog = screen.getByRole('dialog', { name: 'Filters' });
+  expect(dialog).toHaveFocus();
+  expect(page.inert).toBe(true);
+  expect(document.body.style.overflow).toBe('hidden');
+
+  await userEvent.keyboard('{Escape}');
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(page.inert).toBe(false);
+  expect(document.body.style.overflow).toBe('');
+  expect(filtersButton).toHaveFocus();
+});
+
 test('homepage shows the two most recent writing previews', () => {
   renderAt('#/');
 
@@ -416,8 +502,8 @@ test('missing writing slug shows a not-found state', () => {
 test('homepage shows the greeting, portrait and social links once', () => {
   renderAt('#/');
 
-  expect(screen.getByRole('heading', { name: /I'm Akash/ })).toBeInTheDocument();
-  expect(screen.getByRole('img', { name: 'Portrait' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: /I'm Akash/ })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /Akash Kishore, smiling/ })).toBeInTheDocument();
   // On phones only the icons show, but the link still has its name.
   expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/akashkishore');
 });

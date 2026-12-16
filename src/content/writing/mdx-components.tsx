@@ -55,7 +55,7 @@ function MdxImage(props: ImgHTMLAttributes<HTMLImageElement>): JSX.Element {
         loading="lazy"
         {...rest}
         alt={alt}
-        className={["w-full rounded border border-neutral-200 object-cover dark:border-neutral-800", className]
+        className={["w-full rounded border border-line object-cover", className]
           .filter(Boolean)
           .join(" ")}
       />

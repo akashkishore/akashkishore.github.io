@@ -10,7 +10,7 @@ import { WritingArticleMeta } from "../components/writing/WritingArticleMeta";
 import { WritingFeedCard } from "../components/writing/WritingFeedCard";
 import { WritingTableOfContents } from "../components/writing/WritingTableOfContents";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { WritingNotFound } from "./WritingNotFound";
+import { NotFoundPage } from "./NotFoundPage";
 
 // Hero image and the post's details. On phones only the image shows here, above the title;
 // the details sit under the title instead (see WritingArticleHeader), so they don't come first.
@@ -22,7 +22,7 @@ function WritingArticleLeftRail({ post }: { post: WritingPost }): JSX.Element {
           <img
             src={post.heroImage}
             alt={post.heroAlt ?? post.title}
-            className="square-media rounded-2xl border border-neutral-200 dark:border-neutral-800"
+            className="square-media rounded-2xl border border-line"
           />
           {post.heroAlt ? <figcaption className="text-sm text-muted">{post.heroAlt}</figcaption> : null}
         </figure>
@@ -36,12 +36,24 @@ export function WritingArticlePage(): JSX.Element {
   const { slug } = useParams<{ slug: string }>();
   const post = getWritingPostBySlug(slug);
 
-  useDocumentTitle(post ? `${post.title} | Writing` : "Writing");
-
   if (!post) {
-    return <WritingNotFound />;
+    return (
+      <NotFoundPage
+        label="Writing"
+        title="Post not found."
+        message="The writing post you requested does not exist."
+        backTo="/writing"
+        backLabel="Back to writing"
+        documentTitle="Post not found | Writing"
+      />
+    );
   }
 
+  return <WritingArticle post={post} />;
+}
+
+function WritingArticle({ post }: { post: WritingPost }): JSX.Element {
+  useDocumentTitle(`${post.title} | Writing`);
   const relatedPosts = getRelatedWritingPosts(post);
 
   return (
@@ -58,7 +70,7 @@ export function WritingArticlePage(): JSX.Element {
         <RenderErrorBoundary
           resetKey={post.slug}
           fallback={
-            <div className="mt-10 rounded-2xl border border-neutral-200 p-6 text-sm text-muted dark:border-neutral-800">
+            <div className="mt-10 rounded-2xl border border-line p-6 text-sm text-muted">
               This post failed to render. The rest of the page is still available.
             </div>
           }
@@ -69,7 +81,7 @@ export function WritingArticlePage(): JSX.Element {
         </RenderErrorBoundary>
 
         {relatedPosts.length > 0 ? (
-          <section className="mt-16 border-t border-neutral-200 pt-8 dark:border-neutral-800">
+          <section className="mt-16 border-t border-line pt-8">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Related posts</h2>
               <span className="text-sm text-muted">{post.category}</span>

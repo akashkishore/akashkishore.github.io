@@ -10,7 +10,7 @@ export function RightRail(): JSX.Element {
       <img src={siteContent.portrait.src} alt={siteContent.portrait.alt} className="square-media" />
       <div className="mt-auto hidden text-sm lg:block">
         <div className="text-muted">{contactContent.email}</div>
-        <div className="mt-4 text-xs text-neutral-400">© {new Date().getFullYear()}</div>
+        <div className="mt-4 text-xs text-subtle">© {new Date().getFullYear()}</div>
       </div>
     </>
   );

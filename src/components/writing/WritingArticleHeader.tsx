@@ -28,7 +28,7 @@ function PaperCitationCard({ post }: { post: WritingPost }): JSX.Element | null 
   }
 
   return (
-    <div className="rounded-2xl border border-neutral-200 p-4 text-sm dark:border-neutral-800">
+    <div className="rounded-2xl border border-line p-4 text-sm">
       <p className="eyebrow-label">Paper</p>
       <div className="mt-3 space-y-1 text-primary">
         {post.paperTitle ? <div className="font-medium">{post.paperTitle}</div> : null}
