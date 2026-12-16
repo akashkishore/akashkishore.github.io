@@ -71,7 +71,7 @@ function Sidebar({
   return (
     <div
       data-scroll-region
-      className={`${phoneClasses} border-neutral-200 dark:border-neutral-800 lg:order-none lg:block lg:h-full lg:flex-none lg:overflow-y-auto ${sideClasses}`}
+      className={`${phoneClasses} border-line lg:order-none lg:block lg:h-full lg:flex-none lg:overflow-y-auto ${sideClasses}`}
     >
       {/* At full width, the sidebar is at least as tall as the window, so content can be pinned to its bottom with mt-auto. */}
       <aside className={`lg:flex lg:min-h-full lg:flex-col lg:pb-8 ${topSpace} ${paddingClasses}`}>{children}</aside>

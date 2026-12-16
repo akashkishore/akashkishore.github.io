@@ -24,13 +24,13 @@ export function WritingSearchControls({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             placeholder="Search all writing"
-            className="w-full rounded-2xl border border-neutral-300 bg-transparent px-5 py-4 text-base text-primary outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-500 dark:border-neutral-700 dark:focus:border-neutral-500"
+            className="w-full rounded-2xl border border-neutral-300 bg-transparent px-5 py-4 text-base text-primary outline-none transition-colors placeholder:text-subtle focus:border-neutral-500 dark:border-neutral-700 dark:focus:border-neutral-500"
           />
         </div>
         <button
           type="button"
           onClick={onClearAll}
-          className={`shrink-0 text-sm ${hasActiveFilters ? "text-primary hover:underline underline-offset-4" : "text-neutral-400"}`}
+          className={`shrink-0 text-sm ${hasActiveFilters ? "text-primary hover:underline underline-offset-4" : "text-subtle"}`}
           disabled={!hasActiveFilters}
         >
           Clear all

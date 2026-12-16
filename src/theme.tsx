@@ -14,37 +14,48 @@ export type ThemeMode = "light" | "dark";
 type ThemeContextValue = {
   theme: ThemeMode;
   toggleTheme: () => void;
-  setTheme: (value: ThemeMode) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+// index.html has a small script that does the same as readSavedTheme() ?? readSystemTheme()
+// before the page is drawn, so dark-mode visitors don't see a white flash. Keep the two in step.
 const STORAGE_KEY = "theme";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
 
+// Browsers can refuse access to storage (e.g. when site data is blocked) and throw.
+// Then the theme still works; it just isn't remembered.
+function readSavedTheme(): ThemeMode | null {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveTheme(theme: ThemeMode): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Not remembered for the next visit; nothing else to do.
+  }
+}
+
+function readSystemTheme(): ThemeMode {
+  return window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
+}
+
+// The site follows the system's light/dark setting, until the visitor picks one with the
+// toggle. That choice is saved and wins from then on.
 export function ThemeProvider({ children }: { children: ReactNode }): JSX.Element {
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    if (typeof window === "undefined") {
-      return "light";
-    }
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") {
-      return stored;
-    }
-    return "light";
-  });
-  const [manualPreference, setManualPreference] = useState<boolean>(() => {
-    if (typeof window === "undefined") {
-      return false;
-    }
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark";
-  });
+  const [savedTheme, setSavedTheme] = useState<ThemeMode | null>(readSavedTheme);
+  const [systemTheme, setSystemTheme] = useState<ThemeMode>(readSystemTheme);
+  const theme = savedTheme ?? systemTheme;
   const transitionTimeoutRef = useRef<number | null>(null);
 
+  // Fade colours briefly while the theme switches, instead of jumping.
   const scheduleThemeTransition = () => {
-    if (typeof document === "undefined") {
-      return;
-    }
     const root = document.documentElement;
     root.classList.add("theme-transition");
     if (transitionTimeoutRef.current !== null) {
@@ -62,61 +73,35 @@ export function ThemeProvider({ children }: { children: ReactNode }): JSX.Elemen
         window.clearTimeout(transitionTimeoutRef.current);
         transitionTimeoutRef.current = null;
       }
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.remove("theme-transition");
-      }
+      document.documentElement.classList.remove("theme-transition");
     };
   }, []);
 
   useEffect(() => {
-    if (typeof document === "undefined") {
-      return;
-    }
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    if (manualPreference) {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    } else {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-  }, [theme, manualPreference]);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const mediaQuery = window.matchMedia(DARK_QUERY);
     const handleChange = (event: MediaQueryListEvent) => {
-      if (!manualPreference) {
+      if (savedTheme === null) {
         scheduleThemeTransition();
-        setThemeState(event.matches ? "dark" : "light");
       }
+      setSystemTheme(event.matches ? "dark" : "light");
     };
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [manualPreference]);
-
-  const setTheme = (value: ThemeMode) => {
-    setManualPreference(true);
-    scheduleThemeTransition();
-    setThemeState(value);
-  };
-
-  const toggleTheme = () => {
-    setManualPreference(true);
-    scheduleThemeTransition();
-    setThemeState((prev) => (prev === "dark" ? "light" : "dark"));
-  };
+  }, [savedTheme]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
-      toggleTheme,
-      setTheme,
+      toggleTheme: () => {
+        const next = theme === "dark" ? "light" : "dark";
+        scheduleThemeTransition();
+        saveTheme(next);
+        setSavedTheme(next);
+      },
     }),
     [theme],
   );

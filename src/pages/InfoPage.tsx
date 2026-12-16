@@ -28,8 +28,8 @@ function RecognitionsList({ recognitions }: { recognitions: typeof infoContent.r
   return (
     <ul className="mt-4 space-y-4 text-sm">
       {recognitions.map((recognition) => (
-        <li key={`${recognition.year}-${recognition.title}`} className="border-b border-neutral-200 pb-4 last:border-b-0 last:pb-0">
-          <div className="text-neutral-400">{recognition.year}</div>
+        <li key={`${recognition.year}-${recognition.title}`} className="border-b border-line pb-4 last:border-b-0 last:pb-0">
+          <div className="text-subtle">{recognition.year}</div>
           <div className="font-medium text-primary">{recognition.title}</div>
           {recognition.by ? <div className="text-muted">{recognition.by}</div> : null}
         </li>
@@ -44,13 +44,13 @@ function InfoLeftRail(): JSX.Element {
   return (
     <>
       <h1 className="text-4xl font-semibold tracking-tight text-pop-accent lg:text-5xl">{info.title}</h1>
-      <p className="mt-3 text-base/relaxed text-neutral-500 lg:text-lg/relaxed">{info.subtitle}</p>
+      <p className="mt-3 text-base/relaxed text-subtle lg:text-lg/relaxed">{info.subtitle}</p>
       <figure className="mt-6 lg:mt-10">
         <img src={info.portrait.src} alt={info.portrait.alt} className="square-media" />
-        {info.portrait.credit ? <figcaption className="mt-3 text-sm text-neutral-500">{info.portrait.credit}</figcaption> : null}
+        {info.portrait.credit ? <figcaption className="mt-3 text-sm text-subtle">{info.portrait.credit}</figcaption> : null}
       </figure>
       <div className="mt-6 text-sm text-muted lg:mt-10">{contactContent.email}</div>
-      <SocialLinks className="mt-6 flex flex-wrap gap-3 text-sm text-neutral-500 lg:flex-col lg:gap-2" />
+      <SocialLinks className="mt-6 flex flex-wrap gap-3 text-sm text-subtle lg:flex-col lg:gap-2" />
     </>
   );
 }
@@ -60,12 +60,12 @@ function InfoRightRail(): JSX.Element {
   return (
     <>
       <div>
-        <h3 className="eyebrow-label">Skills</h3>
+        <h2 className="eyebrow-label">Skills</h2>
         <SkillsList skills={infoContent.skills} />
       </div>
       {infoContent.recognitions.length > 0 ? (
-        <div className="mt-10 border-t border-neutral-200 pt-6">
-          <h3 className="eyebrow-label">Recognitions</h3>
+        <div className="mt-10 border-t border-line pt-6">
+          <h2 className="eyebrow-label">Recognitions</h2>
           <RecognitionsList recognitions={infoContent.recognitions} />
         </div>
       ) : null}
@@ -92,18 +92,18 @@ export function InfoPage(): JSX.Element {
         </section>
 
         <section>
-          <h3 className="text-2xl font-semibold text-primary">Experience</h3>
+          <h2 className="text-2xl font-semibold text-primary">Experience</h2>
           <div className="mt-6 space-y-10">
             {info.experience.map((role) => (
-              <div key={`${role.organization}-${role.role}`} className="border-b border-neutral-200 pb-8 last:border-b-0 last:pb-0">
+              <div key={`${role.organization}-${role.role}`} className="border-b border-line pb-8 last:border-b-0 last:pb-0">
                 <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
                   <div>
-                    <h4 className="text-xl font-semibold text-primary">{role.role}</h4>
+                    <h3 className="text-xl font-semibold text-primary">{role.role}</h3>
                     <div className="text-muted">
                       {role.organization} · {role.location}
                     </div>
                   </div>
-                  <div className="text-sm text-neutral-500 md:text-right">
+                  <div className="text-sm text-subtle md:text-right">
                     {role.start} - {role.end}
                   </div>
                 </div>
@@ -118,18 +118,18 @@ export function InfoPage(): JSX.Element {
         </section>
 
         <section>
-          <h3 className="text-2xl font-semibold text-primary">Education</h3>
+          <h2 className="text-2xl font-semibold text-primary">Education</h2>
           <div className="mt-6 space-y-8">
             {info.education.map((education) => (
-              <div key={`${education.institution}-${education.program}`} className="border-b border-neutral-200 pb-6 last:border-b-0 last:pb-0">
+              <div key={`${education.institution}-${education.program}`} className="border-b border-line pb-6 last:border-b-0 last:pb-0">
                 <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
                   <div>
-                    <h4 className="text-xl font-semibold text-primary">{education.program}</h4>
+                    <h3 className="text-xl font-semibold text-primary">{education.program}</h3>
                     <div className="text-muted">
                       {education.institution} · {education.location}
                     </div>
                   </div>
-                  <div className="text-sm text-neutral-500 md:text-right">
+                  <div className="text-sm text-subtle md:text-right">
                     {education.start} - {education.end}
                   </div>
                 </div>
@@ -145,13 +145,13 @@ export function InfoPage(): JSX.Element {
 
         {info.publications.length > 0 ? (
           <section>
-            <h3 className="text-2xl font-semibold text-primary">Publications</h3>
+            <h2 className="text-2xl font-semibold text-primary">Publications</h2>
             <ul className="mt-6 space-y-4">
               {info.publications.map((publication) => (
-                <li key={publication.title} className="border-b border-neutral-200 pb-4 last:border-b-0 last:pb-0">
+                <li key={publication.title} className="border-b border-line pb-4 last:border-b-0 last:pb-0">
                   <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
                     <div className="font-medium text-primary">{publication.title}</div>
-                    {publication.year ? <div className="text-sm text-neutral-500">{publication.year}</div> : null}
+                    {publication.year ? <div className="text-sm text-subtle">{publication.year}</div> : null}
                   </div>
                   <div className="text-sm text-muted">
                     {publication.link ? (

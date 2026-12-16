@@ -44,7 +44,7 @@ export const siteContent: SiteContent = {
   ],
   portrait: {
     src: portraitImg,
-    alt: "Portrait",
+    alt: "Akash Kishore, smiling, in a pink T-shirt",
   },
   currentLocation: {
     label: "Pittsburgh, PA",

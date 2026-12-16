@@ -16,9 +16,9 @@ export function RecentWritingPreview(): JSX.Element {
       </div>
       <div className="space-y-5">
         {recentPosts.map((post) => (
-          <article key={post.slug} className="border-t border-neutral-200 pt-5 first:border-t-0 first:pt-0">
+          <article key={post.slug} className="border-t border-line pt-5 first:border-t-0 first:pt-0">
             <Link to={`/writing/${post.slug}`} className="group block">
-              <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-neutral-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-subtle">
                 <span>{post.category}</span>
                 <span>·</span>
                 <time dateTime={post.date}>{formatDateShort(post.date)}</time>

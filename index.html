@@ -2,19 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!--
+      Pick light or dark before anything is drawn, so dark-mode visitors don't see a white flash.
+      Same rule as src/theme.tsx: a theme picked with the toggle wins, otherwise follow the system.
+    -->
+    <script>
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("theme");
+        } catch (error) {}
+        var dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <title>Akash Kishore</title>
     <meta
       name="description"
-      content="My work in progress website!"
+      content="Akash Kishore is a computational biology PhD student at CMU-Pitt, advised by Dr. Jishnu Das, building interpretable ML tools to study the immune system."
     />
+    <!-- What link previews show when the site is shared (iMessage, Slack, LinkedIn, Bluesky, X, ...). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.akashkishore.com/" />
+    <meta property="og:site_name" content="Akash Kishore" />
+    <meta property="og:title" content="Akash Kishore" />
+    <meta
+      property="og:description"
+      content="Akash Kishore is a computational biology PhD student at CMU-Pitt, advised by Dr. Jishnu Das, building interpretable ML tools to study the immune system."
+    />
+    <meta property="og:image" content="https://www.akashkishore.com/og-image.jpg" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="600" />
+    <meta property="og:image:alt" content="Akash Kishore, smiling, in a pink T-shirt" />
+    <meta name="twitter:card" content="summary" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <!-- Start downloading the two font weights every page uses right away. -->
     <link rel="preload" href="/src/assets/fonts/InterDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/src/assets/fonts/InterDisplay-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
-    <title>Akash Kishore</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
